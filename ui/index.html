@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>GPX Eval</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c4125f'/%3E%3Cpath d='M4 25 12 11l5 7 3-4 8 11z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="starting">
+<div id="app">
+  <aside id="library" aria-label="Activities">
+    <header>
+      <h1 data-own>GPX Eval</h1>
+      <button id="open-settings" class="icon" title="Settings" aria-label="Settings"><svg viewBox="0 0 20 20"><path d="M3 5h8M15 5h2M3 10h2M9 10h8M3 15h7M14 15h3"/><circle cx="13" cy="5" r="2"/><circle cx="7" cy="10" r="2"/><circle cx="12" cy="15" r="2"/></svg></button>
+    </header>
+    <div id="add">
+      <button id="add-files">Add files</button>
+      <button id="add-folder">Add folder</button>
+      <input id="pick-files" type="file" accept=".gpx" multiple hidden>
+      <input id="pick-folder" type="file" webkitdirectory hidden>
+    </div>
+    <div id="filter">
+      <select id="filter-activity" aria-label="Show activities"><option value="">All activities</option></select>
+      <select id="sort" aria-label="Sort by"><option value="date">Newest</option><option value="distance">Longest</option><option value="ascent">Most ascent</option><option value="speed">Fastest</option><option value="name">Name</option></select>
+    </div>
+    <ul id="tracks"></ul>
+    <footer id="totals"></footer>
+  </aside>
+
+  <main>
+    <section id="map-box" aria-label="Map">
+      <div id="map"></div>
+      <div id="map-tools">
+        <label>Map <select id="base"></select></label>
+        <label>Colour by <select id="colour"></select></label>
+        <div id="toggles">
+          <label><input type="checkbox" id="t-contours"> Contours</label>
+          <label><input type="checkbox" id="t-shade"> Shading</label>
+          <label><input type="checkbox" id="t-3d"> 3D</label>
+          <label title="Signposted routes from Waymarked Trails"><input type="checkbox" id="t-trails"> Marked trails</label>
+          <label><input type="checkbox" id="t-marks"> Markers</label>
+        </div>
+      </div>
+      <div id="legend" hidden></div>
+      <p id="map-note" hidden></p>
+    </section>
+    <section id="profile" aria-label="Elevation profile">
+      <div id="profile-tools">
+        <button id="play" title="Replay the trip (space bar)">Replay</button>
+        <select id="play-speed" aria-label="Replay speed"><option value="60">60×</option><option value="180" selected>180×</option><option value="600">600×</option></select>
+        <label>Below <select id="second"></select></label>
+        <label>Along <select id="axis"><option value="x">distance</option><option value="mt">moving time</option><option value="t">time of day</option></select></label>
+      </div>
+      <output id="readout"></output>
+      <canvas id="chart" tabindex="0" aria-label="Elevation profile. Drag to select a section."></canvas>
+      <div id="section"></div>
+    </section>
+  </main>
+
+  <aside id="details" aria-label="Statistics"></aside>
+
+  <div id="empty" hidden>
+    <h2>Drop GPX files here</h2>
+    <p>Recordings from a watch, a phone app or a bike computer all work. The activity is recognised automatically.</p>
+    <button id="empty-add">Choose files</button>
+  </div>
+</div>
+<div id="drop" hidden>Drop to add</div>
+<div id="toast" role="status" hidden></div>
+
+<dialog id="settings">
+  <form method="dialog">
+    <h2>Settings</h2>
+    <div class="fields">
+      <label>Units <select name="units"><option value="metric">Metric (km, m, kg)</option><option value="imperial">US (miles, feet, pounds)</option></select></label>
+      <label>Language <select name="lang"><option value="">Same as system</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pl">Polski</option><option value="nb">Norsk</option></select></label>
+      <label>Appearance <select name="theme"><option value="">Same as system</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <label><span>Your weight, <span data-unit="weight">kg</span></span><input name="weight" type="number" step="any" required></label>
+      <label><span>Bike weight, <span data-unit="weight">kg</span></span><input name="bike_weight" type="number" step="any" required></label>
+      <label><span>Backpack weight, <span data-unit="weight">kg</span></span><input name="pack_weight" type="number" step="any" required></label>
+      <label>Maximum heart rate <input name="max_hr" type="number" min="90" max="250" placeholder="highest in the file"></label>
+      <label>Elevation smoothing <select name="smoothing"><option value="low">Low, for a barometer</option><option value="normal">Normal</option><option value="high">High, for noisy GPS</option></select></label>
+      <label><span>Ignore bumps below, <span data-unit="height">m</span></span><input name="ele_threshold" type="number" step="any" placeholder="matches the smoothing"></label>
+    </div>
+    <p>Weights are used for the energy and power estimates only.</p>
+    <menu><button value="cancel" formnovalidate>Cancel</button><button value="save" class="primary">Save settings</button></menu>
+  </form>
+</dialog>
+<script src="maplibre-gl.js"></script>
+<script src="maplibre-contour.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+target/
+*.exe
+
+# Recorded tracks show where people live. Keep them out of the repository.
+*.gpx
+samples/

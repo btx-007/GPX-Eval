@@ -1,0 +1,25 @@
+[package]
+name = "gpx-eval"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+description = "Evaluate GPX tracks from hiking, road cycling and mountain biking"
+license = "Apache-2.0"
+repository = "https://github.com/btx-007/GPX-Eval"
+readme = "README.md"
+keywords = ["gpx", "hiking", "cycling", "mtb", "map"]
+
+default-run = "gpx-eval"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+clap = { version = "4", features = ["derive"] }
+roxmltree = "0.20"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
