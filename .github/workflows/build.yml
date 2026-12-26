@@ -1,0 +1,95 @@
+name: Build
+
+# Every change is tested and packed; the results hang on the run as artifacts.
+# To publish a release: Actions > Build > Run workflow, tick "Publish".
+# The version comes from Cargo.toml.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish as a release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cargo test --release --locked
+
+  windows:
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: cargo test --release --locked
+      - run: cargo build --release --locked --bins
+      - id: version
+        shell: bash
+        run: echo "version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)" >> "$GITHUB_OUTPUT"
+      - name: Pack
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress }
+          New-Item -ItemType Directory dist | Out-Null
+          & $nsis -V2 "-DVERSION=$env:VERSION" "-DBIN=..\target\release" "-DOUT=..\dist\gpx-eval-$env:VERSION-setup.exe" installer\gpx-eval.nsi
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $dir = "gpx-eval-$env:VERSION-windows-x64"
+          New-Item -ItemType Directory $dir | Out-Null
+          Copy-Item target\release\gpx-eval.exe, target\release\gpx-eval-cli.exe, README.md, LICENSE, NOTICE, THIRD-PARTY-LICENSES.txt $dir
+          Compress-Archive $dir "dist\$dir.zip"
+      - name: Try the installer
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dir = "$env:LOCALAPPDATA\Programs\GPX Eval"
+          $p = Start-Process "dist\gpx-eval-$env:VERSION-setup.exe" /S -Wait -PassThru
+          if ($p.ExitCode) { throw "setup ended with $($p.ExitCode)" }
+          $shown = & "$dir\gpx-eval-cli.exe" --version
+          if ($shown -ne "gpx-eval $env:VERSION") { throw "installed program says '$shown'" }
+          # The app itself: start it, ask it for its page, stop it.
+          $app = Start-Process "$dir\gpx-eval.exe" -PassThru
+          Start-Sleep 5
+          if ((Invoke-WebRequest http://127.0.0.1:47620/ -UseBasicParsing).StatusCode -ne 200) { throw "the app does not answer" }
+          Stop-Process $app; Start-Sleep 2
+          # _?= makes the uninstaller run in place, so that waiting for it works.
+          Start-Process "$dir\uninstall.exe" "/S _?=$dir" -Wait
+          if (Test-Path "$dir\gpx-eval.exe") { throw "the uninstaller left the program behind" }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+          path: dist
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.windows.outputs.version }}
+        run: gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" --title "GPX Eval $VERSION" --notes-file installer/release-notes.md

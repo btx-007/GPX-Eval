@@ -30,8 +30,8 @@ strsim 0.11.1 (MIT) https://github.com/rapidfuzz/strsim-rs
 syn 3.0.10 (MIT OR Apache-2.0) https://github.com/dtolnay/syn
 unicode-ident 1.0.27 ((MIT OR Apache-2.0) AND Unicode-3.0) https://github.com/dtolnay/unicode-ident
 utf8parse 0.2.2 (Apache-2.0 OR MIT) https://github.com/alacritty/vte
-windows-link 0.2.1 (MIT OR Apache-2.0) https://github.com/microsoft/windows-rs
 windows-link 0.101.0 (MIT OR Apache-2.0) https://github.com/microsoft/windows-rs
+windows-link 0.2.1 (MIT OR Apache-2.0) https://github.com/microsoft/windows-rs
 windows-sys 0.101.0 (MIT OR Apache-2.0) https://github.com/microsoft/windows-rs
 zmij 1.0.23 (MIT) https://github.com/dtolnay/zmij
 Rust standard library (MIT OR Apache-2.0) https://github.com/rust-lang/rust

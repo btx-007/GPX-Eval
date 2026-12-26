@@ -6,9 +6,14 @@ The app speaks English, Spanish, German, French, Polish and Norwegian. Its texts
 
 ## Start
 
-On Windows, download the zip from the [releases page](https://github.com/btx-007/GPX-Eval/releases) and unpack it. On Linux and macOS, build it yourself as described below; those builds are less tested.
+Get it from the [releases page](https://github.com/btx-007/GPX-Eval/releases):
 
-Double-click `gpx-eval.exe`. It opens an app window with every GPX file from its own folder and the folders below. The program is not signed, so Windows may ask for confirmation the first time. You can also drop files or folders onto the program, or into the open window. The program ends when you close the window.
+- **`gpx-eval-…-setup.exe`** installs it for your Windows user, without admin rights. It adds a Start menu entry and, if you like, an entry under “Open with” for GPX files. Your present default program for GPX files stays as it is.
+- **`gpx-eval-…-windows-x64.zip`** runs without installation: unpack it anywhere.
+
+The programs are not signed, so Windows may ask for confirmation the first time. On Linux and macOS, build it yourself as described below; those builds are less tested.
+
+Start **GPX Eval** and drop your GPX files or folders into the window. Without installation, double-click `gpx-eval.exe`; it also loads every GPX file from its own folder and the folders below.
 
 The window is drawn by Edge or Chrome, but everything is computed on your computer. `--browser` uses your default browser instead.
 
@@ -66,7 +71,7 @@ cargo test
 
 `src/track.rs` cleans the data, `analysis.rs` computes the statistics, `classify.rs` detects the activity, `surface.rs` matches OpenStreetMap, `server.rs` and `ui/` are the app. `main.rs` and `bin/gpx-eval-cli.rs` only start it, without and with a console.
 
-The Windows programs in the releases were cross-compiled for `x86_64-pc-windows-gnu`.
+GitHub builds the installer and the zip for every change (`.github/workflows/build.yml`). To publish a new version, raise the version in `Cargo.toml`, then choose Actions, Build, Run workflow and tick “Publish”. The installer script is `installer/gpx-eval.nsi`, for [NSIS](https://nsis.sourceforge.io).
 
 ## Translations
 
