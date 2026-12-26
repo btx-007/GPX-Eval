@@ -6,7 +6,7 @@ The app speaks English, Spanish, German, French, Polish and Norwegian. Its texts
 
 ## Start
 
-On Windows, download the zip from the [latest release](https://github.com/btx-007/GPX-Eval/releases/latest) and unpack it. On Linux and macOS, build it yourself as described below; those builds are less tested.
+On Windows, download the zip from the [releases page](https://github.com/btx-007/GPX-Eval/releases) and unpack it. On Linux and macOS, build it yourself as described below; those builds are less tested.
 
 Double-click `gpx-eval.exe`. It opens an app window with every GPX file from its own folder and the folders below. The program is not signed, so Windows may ask for confirmation the first time. You can also drop files or folders onto the program, or into the open window. The program ends when you close the window.
 
