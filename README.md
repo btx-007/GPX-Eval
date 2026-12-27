@@ -71,7 +71,7 @@ cargo test
 
 `src/track.rs` cleans the data, `analysis.rs` computes the statistics, `classify.rs` detects the activity, `surface.rs` matches OpenStreetMap, `server.rs` and `ui/` are the app. `main.rs` and `bin/gpx-eval-cli.rs` only start it, without and with a console.
 
-GitHub builds the installer and the zip for every change (`.github/workflows/build.yml`). To publish a new version, raise the version in `Cargo.toml`, then choose Actions, Build, Run workflow and tick “Publish”. The installer script is `installer/gpx-eval.nsi`, for [NSIS](https://nsis.sourceforge.io).
+GitHub builds the installer and the zip for every change (`.github/workflows/build.yml`). To publish a new version, raise the version in `Cargo.toml` and, under `name = "gpx-eval"`, in `Cargo.lock`, then choose Actions, Build, Run workflow and tick “Publish”. The installer script is `installer/gpx-eval.nsi`, for [NSIS](https://nsis.sourceforge.io).
 
 ## Translations
 
